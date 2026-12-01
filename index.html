@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Moon Downloader — Save now. Find anytime.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,600;0,700;0,800;0,900;1,700&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFBF0;
+    --paper:#FFFFFF;
+    --ink:#111111;
+    --yellow:#FFC900;
+    --yellow2:#FFD93D;
+    --pink:#FF5C8A;
+    --pink-soft:#FFD6E0;
+    --green:#22C55E;
+    --green-bright:#2FE05A;
+    --lime:#B8E62E;
+    --cream:#FFE9A8;
+    --gray:#9AA0A6;
+    --gray-soft:#E9E9E9;
+    --purple:#7C5CFF;
+    --purple-soft:#DCD2FF;
+    --blue:#4CC9F0;
+    --orange:#FF8A3D;
+    --red:#FF4D4D;
+    --shadow:6px 6px 0 var(--ink);
+    --shadow-sm:4px 4px 0 var(--ink);
+    --shadow-xs:3px 3px 0 var(--ink);
+    --border:3px solid var(--ink);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Archivo", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button, input, select{font:inherit}
+  button{cursor:pointer}
+  a{color:inherit}
+  img, video, iframe{display:block; max-width:100%}
+
+  /* ---------- Layout: the phone screen IS the page ---------- */
+  .screen{
+    max-width:560px;
+    margin:0 auto;
+    min-height:100dvh;
+    background:var(--bg);
+    padding:0 18px 40px;
+    position:relative;
+  }
+  @media (min-width:640px){
+    body{background:#EDE6D6}
+    .screen{
+      border-left:var(--border);
+      border-right:var(--border);
+      box-shadow:12px 0 0 rgba(0,0,0,.08);
+    }
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex; align-items:flex-start; justify-content:space-between;
+    padding:18px 0 4px;
+  }
+  .topbar-right{display:flex; gap:12px}
+  .icon-btn{
+    width:52px; height:52px; min-height:52px;
+    display:grid; place-items:center;
+    background:var(--paper); border:var(--border); border-radius:14px;
+    box-shadow:var(--shadow-sm);
+    transition:transform .08s ease, box-shadow .08s ease;
+    color:var(--ink); text-decoration:none; padding:0;
+  }
+  .icon-btn:active{transform:translate(3px,3px); box-shadow:1px 1px 0 var(--ink)}
+  .icon-btn svg{width:26px; height:26px}
+  .icon-btn.active{background:var(--yellow)}
+
+  .brand{
+    display:inline-flex; align-items:center; gap:8px;
+    margin-top:18px;
+    background:var(--ink); color:#fff;
+    font-weight:900; letter-spacing:.14em; font-size:11px; text-transform:uppercase;
+    padding:7px 12px; border-radius:999px; border:var(--border);
+  }
+  .brand .moon{font-size:14px}
+
+  h1.headline{
+    font-family:"Archivo Black","Archivo",sans-serif;
+    font-size:clamp(42px, 11vw, 58px);
+    line-height:.98; letter-spacing:-.02em;
+    margin:14px 0 6px; font-weight:900;
+  }
+  .sub{
+    font-size:16px; font-weight:600; line-height:1.45; color:#2b2b2b;
+    margin:0 0 20px; max-width:44ch;
+  }
+  .sub b{background:var(--cream); padding:0 4px; border:2px solid var(--ink); border-radius:6px}
+
+  /* ---------- Paste box ---------- */
+  .paste-row{display:flex; gap:12px; align-items:stretch}
+  .paste-box{
+    flex:1; min-width:0;
+    display:flex; align-items:center; gap:8px;
+    background:var(--paper); border:var(--border); border-radius:16px;
+    box-shadow:var(--shadow);
+    padding:0 8px 0 14px;
+    min-height:64px;
+  }
+  .paste-box .hash{font-weight:900; font-size:22px; flex:none}
+  .paste-box input{
+    flex:1; min-width:0; border:0; outline:none; background:transparent;
+    font-size:15px; font-weight:600; color:var(--ink); height:56px;
+  }
+  .paste-box input::placeholder{color:#8a8a8a; font-weight:600}
+  .paste-mini{
+    flex:none; width:44px; height:44px; min-height:44px;
+    display:grid; place-items:center; background:transparent; border:0; border-radius:10px; color:var(--ink);
+  }
+  .paste-mini:active{background:var(--gray-soft)}
+  .paste-mini svg{width:22px; height:22px}
+  .add-btn{
+    flex:none; width:64px; min-height:64px;
+    background:var(--yellow); border:var(--border); border-radius:16px;
+    box-shadow:var(--shadow);
+    font-size:34px; font-weight:900; line-height:1; display:grid; place-items:center;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .add-btn:active{transform:translate(4px,4px); box-shadow:2px 2px 0 var(--ink)}
+  .add-btn:disabled{opacity:.6}
+
+  .detect-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; align-items:center}
+  .chip{
+    display:inline-flex; align-items:center; gap:7px;
+    border:var(--border); border-radius:999px; background:var(--paper);
+    padding:7px 12px; font-size:13px; font-weight:800; box-shadow:var(--shadow-xs);
+  }
+  .chip .dot{width:10px; height:10px; border-radius:50%; border:2px solid var(--ink); background:#ddd}
+  .chip.on-tiktok .dot{background:var(--ink)}
+  .chip.on-yt .dot{background:var(--red)}
+  .hint{font-size:13px; font-weight:600; color:#444; width:100%; margin-top:2px}
+  .error-msg{
+    display:none; margin-top:12px; background:#FFE1E1; border:var(--border); border-radius:12px;
+    padding:10px 12px; font-weight:700; font-size:14px; box-shadow:var(--shadow-xs);
+  }
+  .error-msg.show{display:block}
+
+  /* ---------- Search / settings panels ---------- */
+  .panel{
+    display:none; margin-top:16px; background:var(--paper); border:var(--border); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:16px;
+  }
+  .panel.open{display:block}
+  .panel h3{margin:0 0 10px; font-size:17px; font-weight:900}
+  .panel label{display:flex; align-items:center; justify-content:space-between; gap:12px; font-weight:700; font-size:14px; padding:10px 0; border-top:2px dashed #d8d8d8}
+  .panel label:first-of-type{border-top:0}
+  .panel select{
+    border:var(--border); border-radius:10px; padding:8px 10px; font-weight:800; background:var(--yellow2); min-height:40px;
+  }
+  .search-input{
+    width:100%; border:var(--border); border-radius:12px; padding:12px 14px; font-weight:600; font-size:15px; outline:none; background:var(--bg);
+  }
+
+  /* ---------- Result card ---------- */
+  .result{
+    display:none; margin-top:22px; background:var(--paper); border:var(--border); border-radius:20px;
+    box-shadow:8px 8px 0 var(--ink); overflow:hidden;
+  }
+  .result.show{display:block}
+  .result-media{background:#000; aspect-ratio:16/9; width:100%}
+  .result-media video, .result-media iframe{width:100%; height:100%; border:0}
+  .result-media img{width:100%; height:100%; object-fit:cover}
+  .result-media.portrait{aspect-ratio:4/5; max-height:520px}
+  .result-media.portrait video{object-fit:contain}
+  .result-body{padding:16px}
+  .platform-badge{
+    display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:900; letter-spacing:.06em; text-transform:uppercase;
+    border:var(--border); border-radius:999px; padding:5px 10px; box-shadow:var(--shadow-xs);
+  }
+  .platform-badge.tiktok{background:var(--ink); color:#fff}
+  .platform-badge.youtube{background:var(--red); color:#fff}
+  .result-title{font-size:17px; font-weight:800; line-height:1.35; margin:12px 0 4px; word-break:break-word}
+  .result-meta{font-size:13px; font-weight:600; color:#555; margin:0 0 14px; word-break:break-all}
+  .btn-row{display:flex; flex-wrap:wrap; gap:10px}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    border:var(--border); border-radius:13px; padding:12px 16px; min-height:48px;
+    font-weight:900; font-size:14px; text-decoration:none; box-shadow:var(--shadow-sm);
+    transition:transform .08s ease, box-shadow .08s ease; background:var(--paper); color:var(--ink);
+  }
+  .btn:active{transform:translate(3px,3px); box-shadow:1px 1px 0 var(--ink)}
+  .btn svg{width:19px; height:19px; flex:none}
+  .btn-yellow{background:var(--yellow)}
+  .btn-pink{background:var(--pink); color:#fff}
+  .btn-green{background:var(--green-bright)}
+  .btn-dark{background:var(--ink); color:#fff}
+  .btn:disabled{opacity:.55; pointer-events:none}
+  .loading{
+    display:none; align-items:center; gap:10px; margin-top:18px; font-weight:800; font-size:14px;
+    background:var(--cream); border:var(--border); border-radius:12px; padding:12px 14px; box-shadow:var(--shadow-xs);
+  }
+  .loading.show{display:flex}
+  .spinner{width:20px; height:20px; border:3px solid var(--ink); border-top-color:transparent; border-radius:50%; animation:spin .7s linear infinite; flex:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){ .spinner{animation:none} *{scroll-behavior:auto} }
+
+  /* ---------- Local file ---------- */
+  .local-file{margin-top:22px; background:var(--paper); border:var(--border); border-radius:20px; box-shadow:8px 8px 0 var(--ink); padding:16px}
+  .local-file h3{margin:0 0 6px; font-size:17px; font-weight:900}
+  .local-file video, .local-file img{margin-top:12px; border:var(--border); border-radius:12px; max-height:320px; width:100%; object-fit:contain; background:#000}
+  .result-placeholder{display:grid; place-items:center; height:100%; min-height:140px; font-size:60px; color:#fff; background:var(--ink)}
+
+  /* ---------- Collections ---------- */
+  .section-head{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; margin:30px 0 14px;
+  }
+  .section-head h2{font-size:22px; font-weight:900; margin:0; letter-spacing:-.01em}
+  .new-folder-btn{
+    border:var(--border); background:var(--purple); color:#fff; border-radius:11px;
+    font-weight:900; font-size:13px; padding:9px 13px; min-height:40px; box-shadow:var(--shadow-xs);
+  }
+  .new-folder-btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink)}
+
+  .folders{display:grid; grid-template-columns:1fr 1fr; gap:18px 14px}
+  .folder{position:relative; padding-top:12px; text-align:left; background:none; border:0; padding-left:0; padding-right:0; width:100%}
+  .folder-tab{
+    position:absolute; top:0; left:10px; width:52%; height:20px;
+    border:var(--border); border-bottom:0; border-radius:10px 12px 0 0; z-index:0;
+  }
+  .folder-card{
+    position:relative; z-index:1; background:var(--paper); border:var(--border); border-radius:16px;
+    box-shadow:var(--shadow); padding:14px 14px 16px; min-height:132px;
+    display:flex; flex-direction:column;
+  }
+  .folder.selected .folder-card{background:var(--cream)}
+  .folder:active .folder-card{transform:translate(3px,3px); box-shadow:3px 3px 0 var(--ink)}
+  .folder-top{display:flex; align-items:flex-start; gap:10px}
+  .folder-icon{
+    width:52px; height:52px; flex:none; display:grid; place-items:center;
+    border:var(--border); border-radius:12px;
+  }
+  .folder-icon svg{width:26px; height:26px}
+  .folder-count{font-size:13px; font-weight:700; color:#555; line-height:1.35; padding-top:4px}
+  .folder-name{font-size:16.5px; font-weight:900; line-height:1.2; margin-top:auto; padding-top:12px}
+  .new-badge{
+    background:var(--pink); color:#fff; font-size:10px; font-weight:900; letter-spacing:.05em;
+    border:2px solid var(--ink); border-radius:6px; padding:2px 6px; vertical-align:middle; margin-left:6px;
+  }
+
+  /* ---------- Saved items ---------- */
+  .saved-list{display:flex; flex-direction:column; gap:14px}
+  .saved-item{
+    display:flex; gap:12px; background:var(--paper); border:var(--border); border-radius:16px;
+    box-shadow:var(--shadow-sm); padding:10px; align-items:flex-start;
+  }
+  .saved-thumb{width:86px; height:86px; flex:none; border:var(--border); border-radius:11px; object-fit:cover; background:#000}
+  .saved-thumb-fallback{width:86px; height:86px; flex:none; border:var(--border); border-radius:11px; background:var(--ink); color:#fff; display:grid; place-items:center; font-size:26px}
+  .saved-info{flex:1; min-width:0}
+  .saved-title{font-weight:800; font-size:14px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word}
+  .saved-sub{font-size:12px; font-weight:700; color:#666; margin-top:3px}
+  .saved-actions{display:flex; flex-wrap:wrap; gap:7px; margin-top:9px}
+  .mini-btn{
+    display:inline-flex; align-items:center; gap:5px; border:2.5px solid var(--ink); border-radius:9px;
+    padding:7px 10px; min-height:36px; font-size:12px; font-weight:900; background:var(--paper);
+    box-shadow:2.5px 2.5px 0 var(--ink); text-decoration:none; color:var(--ink);
+  }
+  .mini-btn:active{transform:translate(2px,2px); box-shadow:0 0 0 var(--ink)}
+  .mini-btn.yellow{background:var(--yellow)}
+  .mini-btn.pink{background:var(--pink); color:#fff}
+  .mini-btn svg{width:15px; height:15px}
+  .empty{
+    border:3px dashed var(--ink); border-radius:16px; padding:22px 16px; text-align:center;
+    font-weight:700; font-size:14px; color:#444; background:rgba(255,255,255,.6); line-height:1.5;
+  }
+
+  /* ---------- How it works ---------- */
+  .steps{display:grid; gap:12px}
+  .step{
+    display:flex; gap:13px; align-items:flex-start; background:var(--paper); border:var(--border);
+    border-radius:16px; box-shadow:var(--shadow-sm); padding:14px;
+  }
+  .step-num{
+    width:40px; height:40px; flex:none; display:grid; place-items:center; border:var(--border); border-radius:11px;
+    font-weight:900; font-size:17px;
+  }
+  .step h3{margin:2px 0 3px; font-size:15px; font-weight:900}
+  .step p{margin:0; font-size:13.5px; font-weight:600; color:#444; line-height:1.45}
+
+  footer{margin-top:34px; text-align:center}
+  .foot-pill{
+    display:inline-block; background:var(--ink); color:#fff; font-weight:900; letter-spacing:.12em; font-size:11px;
+    padding:8px 14px; border-radius:999px; text-transform:uppercase;
+  }
+  footer p{font-size:12.5px; font-weight:600; color:#666; line-height:1.55; margin:12px auto 0; max-width:42ch}
+
+  /* ---------- Modal & toast ---------- */
+  .modal-backdrop{
+    display:none; position:fixed; inset:0; background:rgba(17,17,17,.55); z-index:50;
+    align-items:flex-end; justify-content:center; padding:16px;
+  }
+  .modal-backdrop.open{display:flex}
+  .modal{
+    background:var(--bg); border:var(--border); border-radius:20px; box-shadow:8px 8px 0 var(--ink);
+    width:100%; max-width:480px; padding:20px;
+  }
+  .modal h3{margin:0 0 12px; font-size:19px; font-weight:900}
+  .modal input[type="text"]{
+    width:100%; border:var(--border); border-radius:12px; padding:12px 14px; font-weight:700; font-size:15px; outline:none; background:#fff;
+  }
+  .color-row{display:flex; gap:9px; margin:14px 0 18px; flex-wrap:wrap}
+  .color-dot{
+    width:42px; height:42px; border:var(--border); border-radius:11px; box-shadow:var(--shadow-xs); padding:0;
+  }
+  .color-dot.sel{outline:3px solid var(--ink); outline-offset:2px}
+  .toast{
+    position:fixed; left:50%; bottom:22px; transform:translate(-50%, 120px); z-index:60;
+    background:var(--ink); color:#fff; font-weight:800; font-size:14px;
+    border:3px solid #fff; border-radius:13px; padding:13px 18px; box-shadow:6px 6px 0 rgba(0,0,0,.35);
+    transition:transform .25s ease; max-width:calc(100vw - 32px); text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <button class="icon-btn" id="settingsBtn" aria-label="Pengaturan" title="Pengaturan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.23.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+    </button>
+    <div class="topbar-right">
+      <button class="icon-btn" id="newFolderTopBtn" aria-label="Folder baru" title="Folder baru">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M15.5 11v5M13 13.5h5"/></svg>
+      </button>
+      <button class="icon-btn" id="searchBtn" aria-label="Cari" title="Cari">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.6 16.6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <span class="brand"><span class="moon">🌙</span> Moon Downloader</span>
+
+  <h1 class="headline">Save now.<br>Find anytime.</h1>
+  <p class="sub">Tempel link <b>TikTok</b> untuk download video <b>tanpa watermark</b> langsung dari sini, atau link <b>YouTube</b> untuk download videonya. Simpan juga ke koleksi &amp; galeri kamu.</p>
+
+  <!-- Paste link -->
+  <form id="pasteForm" autocomplete="off">
+    <div class="paste-row">
+      <div class="paste-box">
+        <span class="hash" aria-hidden="true">#</span>
+        <input id="linkInput" type="url" inputmode="url" placeholder="Paste link to save" aria-label="Tempel link TikTok atau YouTube" />
+        <button type="button" class="paste-mini" id="pasteBtn" aria-label="Tempel dari clipboard" title="Tempel dari clipboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7.5A2.5 2.5 0 0 0 6 16h2"/></svg>
+        </button>
+      </div>
+      <button type="submit" class="add-btn" id="fetchBtn" aria-label="Buat kartu link">+</button>
+    </div>
+    <div class="detect-row">
+      <span class="chip" id="chipTiktok"><span class="dot"></span>TikTok</span>
+      <span class="chip" id="chipYt"><span class="dot"></span>YouTube</span>
+      <span class="hint" id="detectHint">Mendukung link tiktok.com, vt.tiktok.com, youtube.com &amp; youtu.be — termasuk Shorts.</span>
+    </div>
+    <div class="error-msg" id="errorMsg" role="alert"></div>
+  </form>
+
+  <div class="loading" id="loadingBox" role="status"><span class="spinner"></span><span id="loadingText">Mengambil preview video…</span></div>
+
+  <!-- Search panel -->
+  <div class="panel" id="searchPanel">
+    <h3>🔎 Cari di koleksi</h3>
+    <input class="search-input" id="searchInput" type="search" placeholder="Ketik judul video atau nama folder…" aria-label="Cari di koleksi" />
+  </div>
+
+  <!-- Settings panel -->
+  <div class="panel" id="settingsPanel">
+    <h3>⚙️ Pengaturan</h3>
+    <label>Masuk ke folder
+      <select id="optFolder"></select>
+    </label>
+  </div>
+
+  <!-- Result -->
+  <section class="result" id="resultCard" aria-live="polite">
+    <div class="result-media" id="resultMedia"></div>
+    <div class="result-body">
+      <span class="platform-badge" id="resultBadge">TikTok</span>
+      <p class="result-title" id="resultTitle"></p>
+      <p class="result-meta" id="resultMeta"></p>
+      <div class="btn-row">
+        <button class="btn btn-pink" id="downloadBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+          <span id="downloadBtnLabel">Download Tanpa Watermark</span>
+        </button>
+        <button class="btn btn-green" id="galleryBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4.5 18 5-5 3.5 3.5L16 13l3.5 3.8"/></svg>
+          Save ke Galeri
+        </button>
+        <button class="btn btn-green" id="collectBtn" style="background:var(--paper)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          + Koleksi
+        </button>
+        <a class="btn btn-yellow" id="openBtn" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 13.5V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V7a1.5 1.5 0 0 1 1.5-1.5H11"/></svg>
+          Buka Asli
+        </a>
+      </div>
+      <div class="btn-row" id="wmRow" style="margin-top:10px; display:none">
+        <button class="btn" id="downloadWmBtn" style="font-size:13px; padding:10px 13px; min-height:44px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+          Download Dengan Watermark
+        </button>
+        <button class="btn" id="downloadMp3Btn" style="font-size:13px; padding:10px 13px; min-height:44px; display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg>
+          Download MP3
+        </button>
+      </div>
+      <p class="hint" id="resultNote" style="margin-top:12px"></p>
+    </div>
+  </section>
+
+  <!-- Local file from the user's own device -->
+  <section class="local-file" aria-label="File dari perangkat">
+    <h3>📱 File dari perangkat kamu</h3>
+    <p class="hint" style="margin:0 0 12px">Pilih video atau foto yang sudah tersimpan di HP kamu, lalu simpan salinannya ke galeri.</p>
+    <input type="file" id="localFileInput" accept="video/*,image/*" hidden />
+    <div class="btn-row">
+      <button type="button" class="btn" id="pickFileBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        Pilih File
+      </button>
+      <button type="button" class="btn btn-pink" id="localGalleryBtn" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4.5 18 5-5 3.5 3.5L16 13l3.5 3.8"/></svg>
+        Save ke Galeri
+      </button>
+    </div>
+    <p class="hint" id="localFileName" style="margin-top:10px">Belum ada file dipilih.</p>
+    <div id="localPreview"></div>
+  </section>
+
+  <!-- Collections -->
+  <div class="section-head">
+    <h2>My Collections</h2>
+    <button class="new-folder-btn" id="newFolderBtn">+ Folder Baru</button>
+  </div>
+  <div class="folders" id="foldersGrid"></div>
+
+  <!-- Saved items -->
+  <div class="section-head">
+    <h2 id="savedHeading">Tersimpan</h2>
+    <span class="chip" id="savedCount">0 video</span>
+  </div>
+  <div class="saved-list" id="savedList"></div>
+
+  <!-- How it works -->
+  <div class="section-head"><h2>Cara Pakai</h2></div>
+  <div class="steps">
+    <div class="step">
+      <span class="step-num" style="background:var(--yellow)">1</span>
+      <div><h3>Salin link video</h3><p>Di aplikasi TikTok atau YouTube, tap tombol Bagikan lalu pilih Salin Link.</p></div>
+    </div>
+    <div class="step">
+      <span class="step-num" style="background:var(--pink-soft)">2</span>
+      <div><h3>Tempel &amp; tap tombol +</h3><p>Tempel link di kolom di atas, lalu tap tombol + kuning. Preview videonya akan muncul di sini.</p></div>
+    </div>
+    <div class="step">
+      <span class="step-num" style="background:var(--lime)">3</span>
+      <div><h3>Download / Save ke Galeri</h3><p>Untuk TikTok, tap <b>Download Tanpa Watermark</b> — file MP4-nya langsung terunduh dari halaman ini. Untuk YouTube, tap <b>Download Video</b>. Tap <b>Save ke Galeri</b> untuk menyimpan video yang sama ke galeri. Di iPhone, file masuk ke app Files — buka lalu pilih Simpan Video.</p></div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="foot-pill">🌙 Moon Downloader</span>
+    <p>Unduh hanya video yang kamu miliki haknya atau yang diizinkan pemiliknya. Koleksi di halaman ini tersimpan selama tab ini terbuka.</p>
+  </footer>
+</div>
+
+<!-- New folder modal -->
+<div class="modal-backdrop" id="folderModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="folderModalTitle">
+    <h3 id="folderModalTitle">📁 Folder baru</h3>
+    <input type="text" id="folderNameInput" placeholder="Nama folder, mis. Resep Favorit" maxlength="32" />
+    <div class="color-row" id="colorRow"></div>
+    <div class="btn-row">
+      <button class="btn btn-yellow" id="createFolderBtn">Buat Folder</button>
+      <button class="btn" id="cancelFolderBtn">Batal</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- State (in-memory only, per session) ---------- */
+  var ICONS = {
+    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" fill="#111"><path d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5z"/></svg>',
+    music: '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.6-4-2-7.5-2v14c3.5 0 5.7.4 7.5 2 1.8-1.6 4-2 7.5-2V4c-3.5 0-5.7.4-7.5 2z"/><path d="M12 6v14"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="#111"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.9C8 3.4 7 4 7 4.8z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.4 4.4 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="#111"><path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg>'
+  };
+  var folders = [
+    { id:'unsorted', name:'Unsorted',            color:'#9AA0A6', icon:'folder', isNew:false },
+    { id:'mustwatch', name:'Must watch',          color:'#2FE05A', icon:'bolt',   isNew:false },
+    { id:'tiktok',   name:'TikTok',               color:'#FFD93D', icon:'music',  isNew:false },
+    { id:'youtube',  name:'YouTube',              color:'#FF8A3D', icon:'play',   isNew:false },
+    { id:'favorites',name:'Favorites',            color:'#7C5CFF', icon:'heart',  isNew:true  },
+    { id:'later',    name:'Watch Later',          color:'#FF5C8A', icon:'clock',  isNew:false }
+  ];
+  var items = []; // {id, folderId, platform, title, author, url, thumb}
+  var activeFolder = 'all';
+  var searchQuery = '';
+  var current = null; // current pasted link shown in the result card
+  var uid = 1;
+
+  var foldersGrid = document.getElementById('foldersGrid');
+  var savedList = document.getElementById('savedList');
+  var savedCount = document.getElementById('savedCount');
+  var savedHeading = document.getElementById('savedHeading');
+  var optFolder = document.getElementById('optFolder');
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function folderCount(id){ return items.filter(function(i){ return i.folderId === id; }).length; }
+
+  function renderFolders(){
+    foldersGrid.innerHTML = folders.map(function(f){
+      var n = folderCount(f.id);
+      var sel = activeFolder === f.id ? ' selected' : '';
+      return '<button type="button" class="folder' + sel + '" data-folder="' + f.id + '" aria-label="Folder ' + esc(f.name) + '">' +
+        '<span class="folder-tab" style="background:' + f.color + '"></span>' +
+        '<span class="folder-card">' +
+          '<span class="folder-top">' +
+            '<span class="folder-icon" style="background:' + f.color + '">' + (ICONS[f.icon] || ICONS.folder) + '</span>' +
+            '<span class="folder-count">' + n + (n === 1 ? ' link' : ' links') + '</span>' +
+          '</span>' +
+          '<span class="folder-name">' + esc(f.name) + (f.isNew ? '<span class="new-badge">NEW</span>' : '') + '</span>' +
+        '</span></button>';
+    }).join('');
+    // folder select in settings
+    optFolder.innerHTML = folders.map(function(f){
+      return '<option value="' + f.id + '">' + esc(f.name) + '</option>';
+    }).join('');
+    var gridBtns = foldersGrid.querySelectorAll('.folder');
+    for (var i = 0; i < gridBtns.length; i++){
+      gridBtns[i].addEventListener('click', function(){
+        var id = this.getAttribute('data-folder');
+        activeFolder = (activeFolder === id) ? 'all' : id;
+        renderFolders(); renderSaved();
+        document.getElementById('savedHeading').scrollIntoView({behavior:'smooth', block:'start'});
+      });
+    }
+  }
+
+  function visibleItems(){
+    return items.filter(function(it){
+      var okFolder = activeFolder === 'all' || it.folderId === activeFolder;
+      var q = searchQuery.trim().toLowerCase();
+      var okSearch = !q || it.title.toLowerCase().indexOf(q) !== -1;
+      return okFolder && okSearch;
+    });
+  }
+
+  function renderSaved(){
+    var list = visibleItems();
+    var folderName = activeFolder === 'all' ? null : (folders.filter(function(f){return f.id===activeFolder;})[0] || {}).name;
+    savedHeading.textContent = folderName ? folderName : 'Tersimpan';
+    savedCount.textContent = items.length + (items.length === 1 ? ' video' : ' video');
+    if (!items.length){
+      savedList.innerHTML = '<div class="empty">Belum ada video tersimpan.<br>Tempel link TikTok / YouTube di atas, lalu tap <b>+ Koleksi</b> — videonya muncul di sini dan masuk ke folder.</div>';
+      return;
+    }
+    if (!list.length){
+      savedList.innerHTML = '<div class="empty">Tidak ada video yang cocok di folder ini.</div>';
+      return;
+    }
+    savedList.innerHTML = list.map(function(it){
+      var thumb = it.thumb
+        ? '<img class="saved-thumb" src="' + esc(it.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
+        : '<span class="saved-thumb-fallback">' + (it.platform === 'youtube' ? '▶' : '♪') + '</span>';
+      var dl = (it.videoUrl
+        ? '<button type="button" class="mini-btn yellow" data-act="dl" data-id="' + it.id + '">⬇ Tanpa Watermark</button>'
+        : '') + '<a class="mini-btn yellow" href="' + esc(it.url) + '" target="_blank" rel="noopener">Buka Video</a>';
+      return '<article class="saved-item">' + thumb +
+        '<div class="saved-info">' +
+          '<div class="saved-title">' + esc(it.title) + '</div>' +
+          '<div class="saved-sub">' + (it.platform === 'youtube' ? 'YouTube' : 'TikTok') + (it.author ? ' • ' + esc(it.author) : '') + '</div>' +
+          '<div class="saved-actions">' + dl +
+            '<button type="button" class="mini-btn" data-act="del" data-id="' + it.id + '">Hapus</button>' +
+          '</div>' +
+        '</div></article>';
+    }).join('');
+    var btns = savedList.querySelectorAll('[data-act]');
+    for (var i = 0; i < btns.length; i++){
+      btns[i].addEventListener('click', function(){
+        var it = items.filter(function(x){ return x.id === Number(this.getAttribute('data-id')); }, this)[0];
+        var act = this.getAttribute('data-act');
+        var self = this;
+        var found = null;
+        for (var j = 0; j < items.length; j++){ if (items[j].id === Number(self.getAttribute('data-id'))) found = items[j]; }
+        if (!found) return;
+        if (act === 'del'){
+          items = items.filter(function(x){ return x.id !== found.id; });
+          renderFolders(); renderSaved(); toast('Dihapus dari koleksi');
+        }
+        if (act === 'dl' && found.videoUrl){
+          downloadRemote(found.videoUrl, 'moon-tiktok-tanpa-watermark.mp4', '✅ Video tanpa watermark terunduh — cek galeri kamu');
+        }
+      });
+    }
+  }
+
+  /* ---------- Toast ---------- */
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 3400);
+  }
+
+  /* ---------- Save a local file to the gallery ---------- */
+  function triggerDownload(href, name){
+    var a = document.createElement('a');
+    a.href = href; a.download = name || '';
+    a.target = '_blank'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- Platform detection ---------- */
+  var linkInput = document.getElementById('linkInput');
+  var chipTt = document.getElementById('chipTiktok');
+  var chipYt = document.getElementById('chipYt');
+  var detectHint = document.getElementById('detectHint');
+
+  function detectPlatform(raw){
+    var u = (raw || '').trim().toLowerCase();
+    if (!u) return null;
+    if (u.indexOf('tiktok.com') !== -1 || u.indexOf('vt.tiktok') !== -1 || u.indexOf('vm.tiktok') !== -1) return 'tiktok';
+    if (u.indexOf('youtube.com') !== -1 || u.indexOf('youtu.be') !== -1 || u.indexOf('music.youtube') !== -1) return 'youtube';
+    return null;
+  }
+  function refreshDetect(){
+    var p = detectPlatform(linkInput.value);
+    chipTt.className = 'chip' + (p === 'tiktok' ? ' on-tiktok' : '');
+    chipYt.className = 'chip' + (p === 'youtube' ? ' on-yt' : '');
+    detectHint.textContent = p === 'tiktok' ? '✅ Link TikTok terdeteksi — tap tombol + kuning untuk preview & download tanpa watermark.'
+      : p === 'youtube' ? '✅ Link YouTube terdeteksi — tap tombol + kuning untuk preview & download video.'
+      : 'Mendukung link tiktok.com, vt.tiktok.com, youtube.com & youtu.be — termasuk Shorts.';
+  }
+  linkInput.addEventListener('input', refreshDetect);
+
+  document.getElementById('pasteBtn').addEventListener('click', function(){
+    if (navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){
+        if (t){ linkInput.value = t.trim(); refreshDetect(); toast('Link ditempel 📋'); }
+        else toast('Clipboard kosong');
+      }).catch(function(){ linkInput.focus(); toast('Tap & tahan kolom lalu pilih Tempel'); });
+    } else { linkInput.focus(); }
+  });
+
+  /* ---------- Panels ---------- */
+  var searchPanel = document.getElementById('searchPanel');
+  var settingsPanel = document.getElementById('settingsPanel');
+  var searchBtn = document.getElementById('searchBtn');
+  var settingsBtn = document.getElementById('settingsBtn');
+  searchBtn.addEventListener('click', function(){
+    var open = searchPanel.classList.toggle('open');
+    searchBtn.classList.toggle('active', open);
+    if (open) document.getElementById('searchInput').focus();
+  });
+  settingsBtn.addEventListener('click', function(){
+    var open = settingsPanel.classList.toggle('open');
+    settingsBtn.classList.toggle('active', open);
+  });
+  document.getElementById('searchInput').addEventListener('input', function(){
+    searchQuery = this.value; renderSaved();
+  });
+
+  /* ---------- New folder ---------- */
+  var folderModal = document.getElementById('folderModal');
+  var folderNameInput = document.getElementById('folderNameInput');
+  var colorRow = document.getElementById('colorRow');
+  var palette = ['#FFC900','#FF5C8A','#2FE05A','#7C5CFF','#4CC9F0','#FF8A3D','#B8E62E','#9AA0A6'];
+  var chosenColor = palette[0];
+  colorRow.innerHTML = palette.map(function(c, i){
+    return '<button type="button" class="color-dot' + (i===0?' sel':'') + '" data-color="' + c + '" style="background:' + c + '" aria-label="Warna ' + c + '"></button>';
+  }).join('');
+  colorRow.addEventListener('click', function(e){
+    var b = e.target.closest('.color-dot'); if (!b) return;
+    chosenColor = b.getAttribute('data-color');
+    var dots = colorRow.querySelectorAll('.color-dot');
+    for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('sel', dots[i] === b);
+  });
+  function openFolderModal(){ folderModal.classList.add('open'); setTimeout(function(){ folderNameInput.focus(); }, 60); }
+  function closeFolderModal(){ folderModal.classList.remove('open'); folderNameInput.value = ''; }
+  document.getElementById('newFolderBtn').addEventListener('click', openFolderModal);
+  document.getElementById('newFolderTopBtn').addEventListener('click', openFolderModal);
+  document.getElementById('cancelFolderBtn').addEventListener('click', closeFolderModal);
+  folderModal.addEventListener('click', function(e){ if (e.target === folderModal) closeFolderModal(); });
+  document.getElementById('createFolderBtn').addEventListener('click', function(){
+    var name = folderNameInput.value.trim();
+    if (!name){ toast('Isi dulu nama foldernya'); folderNameInput.focus(); return; }
+    folders.push({ id:'f' + Date.now(), name:name, color:chosenColor, icon:'star', isNew:true });
+    closeFolderModal(); renderFolders(); toast('📁 Folder "' + name + '" dibuat');
+  });
+
+  /* ---------- Result handling ---------- */
+  var resultCard = document.getElementById('resultCard');
+  var resultMedia = document.getElementById('resultMedia');
+  var resultBadge = document.getElementById('resultBadge');
+  var resultTitle = document.getElementById('resultTitle');
+  var resultMeta = document.getElementById('resultMeta');
+  var resultNote = document.getElementById('resultNote');
+  var openBtn = document.getElementById('openBtn');
+  var errorMsg = document.getElementById('errorMsg');
+
+  function showError(msg){ errorMsg.textContent = msg; errorMsg.classList.add('show'); }
+  function hideError(){ errorMsg.classList.remove('show'); }
+
+  var loadingBox = document.getElementById('loadingBox');
+  var loadingText = document.getElementById('loadingText');
+  var downloadBtn = document.getElementById('downloadBtn');
+  var downloadBtnLabel = document.getElementById('downloadBtnLabel');
+  var galleryBtn = document.getElementById('galleryBtn');
+  var wmRow = document.getElementById('wmRow');
+  var downloadWmBtn = document.getElementById('downloadWmBtn');
+  var downloadMp3Btn = document.getElementById('downloadMp3Btn');
+
+  function setLoading(on, text){
+    if (text) loadingText.textContent = text;
+    loadingBox.classList.toggle('show', !!on);
+    document.getElementById('fetchBtn').disabled = !!on;
+  }
+
+  function safeName(s, fallback){
+    var n = String(s || '').replace(/[\\/:*?"<>|#]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+    return n || fallback;
+  }
+
+  /* Download a remote file as a real file download (blob), falling back to
+     opening the direct file link when the host blocks cross-origin fetch. */
+  function downloadRemote(fileUrl, filename, doneText){
+    if (!fileUrl){ toast('Link file belum tersedia, coba tap tombol + lagi'); return; }
+    toast('⏳ Menyiapkan unduhan…');
+    fetch(fileUrl).then(function(r){
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.blob();
+    }).then(function(blob){
+      var objUrl = URL.createObjectURL(blob);
+      triggerDownload(objUrl, filename);
+      setTimeout(function(){ URL.revokeObjectURL(objUrl); }, 60000);
+      toast(doneText || '✅ Download dimulai — cek galeri / folder Unduhan kamu');
+    }).catch(function(){
+      var a = document.createElement('a');
+      a.href = fileUrl; a.download = filename; a.target = '_blank'; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('✅ Download dimulai — cek galeri / folder Unduhan kamu');
+    });
+  }
+
+  function showResult(data){
+    current = data;
+    resultBadge.textContent = data.platform === 'youtube' ? '▶ YouTube' : '♪ TikTok';
+    resultBadge.className = 'platform-badge ' + data.platform;
+    resultTitle.textContent = data.title || '(Tanpa judul)';
+    resultMeta.textContent = (data.author ? data.author + ' • ' : '') + data.url;
+    openBtn.href = data.url;
+    resultNote.textContent = data.note || '';
+    downloadBtnLabel.textContent = data.platform === 'youtube' ? 'Download Video' : 'Download Tanpa Watermark';
+    wmRow.style.display = (data.platform === 'tiktok' && (data.wmUrl || data.mp3Url)) ? 'flex' : 'none';
+    downloadWmBtn.style.display = data.wmUrl ? '' : 'none';
+    downloadMp3Btn.style.display = data.mp3Url ? '' : 'none';
+    if (data.platform === 'tiktok' && data.videoUrl){
+      resultMedia.className = 'result-media portrait';
+      resultMedia.innerHTML = '<video controls playsinline preload="metadata" poster="' + esc(data.thumb || '') + '" src="' + esc(data.videoUrl) + '"></video>';
+    } else if (data.platform === 'youtube' && data.ytId){
+      resultMedia.className = 'result-media';
+      resultMedia.innerHTML = '<iframe src="https://www.youtube.com/embed/' + esc(data.ytId) + '" title="Preview video YouTube" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>';
+    } else if (data.thumb){
+      resultMedia.className = 'result-media' + (data.platform === 'tiktok' ? ' portrait' : '');
+      resultMedia.innerHTML = '<img src="' + esc(data.thumb) + '" alt="Thumbnail video" referrerpolicy="no-referrer">';
+    } else {
+      resultMedia.className = 'result-media';
+      resultMedia.innerHTML = '<div class="result-placeholder" aria-hidden="true">' + (data.platform === 'youtube' ? '▶' : '♪') + '</div>';
+    }
+    resultCard.classList.add('show');
+    resultCard.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  downloadBtn.addEventListener('click', function(){
+    if (!current) return;
+    if (current.platform === 'tiktok'){
+      downloadRemote(current.videoUrl, 'moon-tiktok-tanpa-watermark-' + safeName(current.author, '') + '.mp4', '✅ Video tanpa watermark terunduh — cek galeri kamu');
+    } else {
+      downloadYouTube();
+    }
+  });
+  galleryBtn.addEventListener('click', function(){
+    if (!current) return;
+    if (current.platform === 'tiktok'){
+      downloadRemote(current.videoUrl, 'moon-tiktok-tanpa-watermark-' + safeName(current.author, '') + '.mp4', '✅ Tersimpan — cek galeri / app Files kamu');
+    } else {
+      downloadYouTube();
+    }
+  });
+  downloadWmBtn.addEventListener('click', function(){
+    if (current && current.wmUrl) downloadRemote(current.wmUrl, 'moon-tiktok-watermark.mp4');
+  });
+  downloadMp3Btn.addEventListener('click', function(){
+    if (current && current.mp3Url) downloadRemote(current.mp3Url, 'moon-tiktok-audio.mp3', '✅ Audio MP3 terunduh');
+  });
+
+  /* YouTube: resolve a direct MP4 through a public converter API, then
+     download the file itself from this page. */
+  function downloadYouTube(){
+    if (!current) return;
+    setLoading(true, 'Menyiapkan file video YouTube…');
+    downloadBtn.disabled = true;
+    var done = function(){ setLoading(false); downloadBtn.disabled = false; };
+    fetch('https://api.cobalt.tools/api/json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ url: current.url, vQuality: '720', filenamePattern: 'basic' })
+    }).then(function(r){ return r.json().catch(function(){ return null; }); })
+    .then(function(j){
+      var fileUrl = j && (j.url || (j.picker && j.picker[0] && j.picker[0].url));
+      if (!fileUrl) throw new Error('no file');
+      done();
+      downloadRemote(fileUrl, 'moon-youtube-' + (current.ytId || 'video') + '.mp4', '✅ Video YouTube terunduh — cek galeri kamu');
+    }).catch(function(){
+      done();
+      showError('File YouTube belum bisa disiapkan otomatis untuk link ini. Tap Buka Asli untuk membukanya di YouTube, atau coba link YouTube lain.');
+      toast('Download YouTube gagal untuk link ini 🙏');
+    });
+  }
+
+  /* ---------- Local file: Save ke Galeri ---------- */
+  var localFileInput = document.getElementById('localFileInput');
+  var localGalleryBtn = document.getElementById('localGalleryBtn');
+  var localFileName = document.getElementById('localFileName');
+  var localPreview = document.getElementById('localPreview');
+  var localFile = null; // {url, name, type}
+  document.getElementById('pickFileBtn').addEventListener('click', function(){ localFileInput.click(); });
+  localFileInput.addEventListener('change', function(){
+    var f = localFileInput.files && localFileInput.files[0];
+    if (!f) return;
+    if (localFile) URL.revokeObjectURL(localFile.url);
+    localFile = { url: URL.createObjectURL(f), name: f.name, type: f.type || '' };
+    localFileName.textContent = '📄 ' + f.name;
+    localGalleryBtn.disabled = false;
+    if (localFile.type.indexOf('video') === 0){
+      localPreview.innerHTML = '<video controls playsinline src="' + localFile.url + '"></video>';
+    } else if (localFile.type.indexOf('image') === 0){
+      localPreview.innerHTML = '<img src="' + localFile.url + '" alt="Preview file dari perangkat">';
+    } else {
+      localPreview.innerHTML = '';
+    }
+  });
+  localGalleryBtn.addEventListener('click', function(){
+    if (!localFile){ toast('Pilih file dulu dari perangkat kamu'); return; }
+    triggerDownload(localFile.url, localFile.name);
+    toast('✅ Tersimpan — cek galeri / app Files kamu');
+  });
+  document.getElementById('collectBtn').addEventListener('click', function(){
+    if (!current) return;
+    var target = optFolder.value || (current.platform === 'youtube' ? 'youtube' : 'tiktok');
+    items.unshift({
+      id: uid++, folderId: target, platform: current.platform,
+      title: current.title || 'Video tanpa judul', author: current.author || '',
+      url: current.url, thumb: current.thumb || '',
+      videoUrl: current.platform === 'tiktok' ? (current.videoUrl || '') : ''
+    });
+    renderFolders(); renderSaved();
+    toast('✅ Ditambahkan ke folder ' + ((folders.filter(function(f){return f.id===target;})[0]||{}).name || ''));
+  });
+
+  /* ---------- Paste link: fetch preview + direct download links ---------- */
+  function youtubeId(raw){
+    var m = String(raw || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
+    if (m) return m[1];
+    var m2 = String(raw || '').match(/[?&]v=([A-Za-z0-9_-]{11})/);
+    return m2 ? m2[1] : '';
+  }
+
+  function handleTikTok(url){
+    setLoading(true, 'Mengambil video TikTok tanpa watermark…');
+    fetch('https://www.tikwm.com/api/?url=' + encodeURIComponent(url) + '&hd=1')
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        setLoading(false);
+        var d = j && j.data;
+        if (!d || !(d.play || d.hdplay)){
+          showError('Video TikTok ini tidak ditemukan atau bersifat privat. Cek lagi link-nya, lalu coba lagi ya.');
+          return;
+        }
+        showResult({
+          platform: 'tiktok',
+          title: d.title || 'Video TikTok',
+          author: d.author && d.author.nickname ? '@' + (d.author.unique_id || d.author.nickname) : '',
+          url: url,
+          thumb: d.cover || '',
+          videoUrl: d.hdplay || d.play || '',
+          wmUrl: d.wmplay || '',
+          mp3Url: d.music || '',
+          note: 'Preview di atas adalah versi tanpa watermark. Tap Download Tanpa Watermark untuk mengunduh file MP4-nya langsung dari halaman ini.'
+        });
+        toast('Video TikTok siap 🎬 Tanpa watermark!');
+      })
+      .catch(function(){
+        setLoading(false);
+        showError('Gagal mengambil video TikTok. Periksa koneksi internet kamu, lalu coba lagi.');
+      });
+  }
+
+  function handleYouTube(url){
+    var id = youtubeId(url);
+    if (!id){
+      showError('Link YouTube ini tidak valid. Cek lagi link-nya ya.');
+      return;
+    }
+    var base = {
+      platform: 'youtube',
+      title: 'Video YouTube',
+      author: '',
+      url: url,
+      ytId: id,
+      thumb: 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg',
+      note: 'Tap Download Video untuk mengunduh file MP4-nya langsung dari halaman ini, atau Save ke Galeri untuk menyimpannya ke galeri.'
+    };
+    showResult(base);
+    toast('Video YouTube siap 🎬');
+    // Enrich with the real title/author (best effort, preview already shown).
+    fetch('https://noembed.com/embed?url=' + encodeURIComponent(url))
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (j && (j.title || j.author_name) && current && current.ytId === id){
+          current.title = j.title || current.title;
+          current.author = j.author_name || '';
+          resultTitle.textContent = current.title;
+          resultMeta.textContent = (current.author ? current.author + ' • ' : '') + current.url;
+        }
+      }).catch(function(){});
+  }
+
+  document.getElementById('pasteForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    hideError();
+    var url = linkInput.value.trim();
+    if (!url){ showError('Tempel dulu link TikTok atau YouTube-nya ya.'); linkInput.focus(); return; }
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    var platform = detectPlatform(url);
+    if (!platform){ showError('Link ini bukan TikTok atau YouTube. Cek lagi link-nya ya.'); return; }
+    resultCard.classList.remove('show');
+    if (platform === 'tiktok') handleTikTok(url); else handleYouTube(url);
+  });
+
+  renderFolders();
+  renderSaved();
+  refreshDetect();
+})();
+</script>
+</body>
+</html>
